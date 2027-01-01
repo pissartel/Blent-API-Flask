@@ -9,7 +9,8 @@ import pytest
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import models
-from app import JWT_SECRET, create_app
+from app import create_app
+from securite import JWT_SECRET
 
 CHAMPS_PRODUIT = ["nom", "description", "categorie", "prix", "quantite_stock"]
 CHAMPS_OBLIGATOIRES_PUT = ["nom", "prix"]
