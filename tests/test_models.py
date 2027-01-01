@@ -11,6 +11,8 @@ import pytest
 from flask import Flask
 from sqlalchemy.exc import IntegrityError
 
+from vues import commande_json, ligne_json, produit_json, utilisateur_json
+
 
 @pytest.fixture
 def models(tmp_path, monkeypatch):
@@ -144,9 +146,9 @@ def test_produit_champ_obligatoire(models, champ):
         models.db.session.commit()
 
 
-def test_produit_to_dict(models):
+def test_produit_json(models):
     produit = enregistrer(models, creer_produit(models))
-    assert produit.to_dict() == {
+    assert produit_json(produit) == {
         "id": produit.id,
         "nom": "Clavier",
         "description": "Clavier sans fil",
@@ -178,9 +180,9 @@ def test_utilisateur_email_unique(models):
         models.db.session.commit()
 
 
-def test_utilisateur_to_dict_sans_mot_de_passe(models):
+def test_utilisateur_json_sans_mot_de_passe(models):
     utilisateur = enregistrer(models, creer_utilisateur(models))
-    assert utilisateur.to_dict() == {
+    assert utilisateur_json(utilisateur) == {
         "id": utilisateur.id,
         "email": "alice@example.com",
         "nom": "Alice",
@@ -211,8 +213,8 @@ def test_commande_lignes(commande):
     assert sorted(ligne.quantite for ligne in commande.lignes) == [1, 2]
 
 
-def test_commande_to_dict(commande):
-    resultat = commande.to_dict()
+def test_commande_json(commande):
+    resultat = commande_json(commande)
     lignes = resultat.pop("lignes")
     assert resultat == {
         "id": commande.id,
@@ -227,10 +229,10 @@ def test_commande_to_dict(commande):
 # --- LigneCommande ---
 
 
-def test_ligne_to_dict(models, commande):
+def test_ligne_json(models, commande):
     lignes = models.LigneCommande.query.filter_by(quantite=2).all()
     assert len(lignes) == 1
-    assert lignes[0].to_dict() == {
+    assert ligne_json(lignes[0]) == {
         "id": lignes[0].id,
         "commande_id": commande.id,
         "produit_id": lignes[0].produit_id,

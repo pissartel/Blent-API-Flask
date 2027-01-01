@@ -5,6 +5,7 @@ from flask import Blueprint, jsonify, request
 
 from models import Commande, LigneCommande, Produit, db
 from securite import Role, check_fields, get_token
+from vues import commande_json, ligne_json
 
 commandes_bp = Blueprint("commandes", __name__, url_prefix="/api/commandes")
 
@@ -29,9 +30,9 @@ def get_commandes():
         return jsonify({"error": "Unauthorized"}), 401
     commandes = db.session.query(Commande).all()
     if token['role'] == Role.ADMIN:
-        return jsonify([commande.to_dict() for commande in commandes]), 200
+        return jsonify([commande_json(commande) for commande in commandes]), 200
     else:
-        user_commandes = [commande.to_dict() for commande in commandes if commande.utilisateur_id == token['user']]
+        user_commandes = [commande_json(commande) for commande in commandes if commande.utilisateur_id == token['user']]
         return jsonify(user_commandes), 200
 
 @commandes_bp.route('/<int:commande_id>', methods=['GET'])
@@ -47,7 +48,7 @@ def get_commande(commande_id):
     else:
         commande = db.session.query(Commande).filter(Commande.id == commande_id).first()
     if commande:
-        return jsonify(commande.to_dict()), 200
+        return jsonify(commande_json(commande)), 200
     else:
         return jsonify({"error": "Commande non trouvée."}), 404
 
@@ -97,7 +98,7 @@ def create_commande():
     db.session.add(new_commande)
     db.session.commit()
     commandes.append(new_commande)
-    return jsonify(new_commande.to_dict()), 201
+    return jsonify(commande_json(new_commande)), 201
 
 @commandes_bp.route('/<int:commande_id>', methods=['PATCH'])
 def update_statut_commande(commande_id):
@@ -140,7 +141,7 @@ def update_statut_commande(commande_id):
                 produit.update_stock(ligne.quantite)
     commande.statut = nouveau_statut
     db.session.commit()
-    return jsonify(commande.to_dict()), 200
+    return jsonify(commande_json(commande)), 200
     
 @commandes_bp.route('/<int:commande_id>/lignes', methods=['GET'])
 def get_lignes_commande(commande_id):
@@ -153,4 +154,4 @@ def get_lignes_commande(commande_id):
         commande = db.session.query(Commande).filter(Commande.id == commande_id).first()
     if not commande:
         return jsonify({"error": "Commande non trouvée."}), 404
-    return jsonify([ligne.to_dict() for ligne in commande.lignes]), 200
+    return jsonify([ligne_json(ligne) for ligne in commande.lignes]), 200

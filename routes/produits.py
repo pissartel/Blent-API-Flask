@@ -4,6 +4,8 @@ from flask import Blueprint, jsonify, request
 
 from models import Produit, db
 from securite import check_fields, token_check, valeurs_valides
+from vues import produit_json
+
 produits_bp = Blueprint("produits", __name__, url_prefix="/api/produits")
    
 @produits_bp.route('', methods=['GET'])
@@ -15,13 +17,13 @@ def get_produits():
         or search in produit.description.lower()
         or search in produit.categorie.lower()
     ]
-    return jsonify([p.to_dict() for p in resultats]), 200
+    return jsonify([produit_json(p) for p in resultats]), 200
 
 @produits_bp.route('/<int:produit_id>', methods=['GET'])
 def get_produit(produit_id):
     produit = db.session.get(Produit, produit_id)
     if produit:
-        return jsonify(produit.to_dict()), 200
+        return jsonify(produit_json(produit)), 200
     else:
         return jsonify({"error": "Produit non trouvé."}), 404
     
@@ -45,7 +47,7 @@ def create_produit():
     )
     db.session.add(new_produit)
     db.session.commit()
-    return jsonify(new_produit.to_dict()), 201
+    return jsonify(produit_json(new_produit)), 201
 
 @produits_bp.route('/<int:produit_id>', methods=['PUT'])
 def update_produit(produit_id):
@@ -62,7 +64,7 @@ def update_produit(produit_id):
     produit.update_from_dict(body)
     db.session.commit()
     
-    return jsonify(produit.to_dict()), 200
+    return jsonify(produit_json(produit)), 200
 
 @produits_bp.route('/<int:produit_id>', methods=['DELETE'])
 def delete_produit(produit_id):     
